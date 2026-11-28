@@ -9,7 +9,7 @@ export async function connectDatabase(): Promise<void> {
   await mongoose.connect(env.MONGODB_URI, {
     autoIndex: env.NODE_ENV !== "production"
   });
-
+  console.log("MongoDB connected successfully");
   logger.info("MongoDB connected successfully");
 }
 

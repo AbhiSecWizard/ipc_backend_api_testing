@@ -1,4 +1,9 @@
+
 import { Schema, model, Types, type InferSchemaType } from "mongoose";
+
+// =====================================================
+// INVOICE ITEM SCHEMA
+// =====================================================
 
 const invoiceItemSchema = new Schema(
   {
@@ -73,17 +78,48 @@ const invoiceItemSchema = new Schema(
   { _id: true }
 );
 
+// =====================================================
+// BILLING ADDRESS SCHEMA
+// =====================================================
+
 const billingAddressSchema = new Schema(
   {
-    addressLine1: { type: String, required: true },
-    addressLine2: { type: String, default: "" },
-    city: { type: String, required: true },
-    state: { type: String, required: true },
-    postalCode: { type: String, required: true },
-    country: { type: String, required: true },
+    addressLine1: {
+      type: String,
+      required: true,
+    },
+
+    addressLine2: {
+      type: String,
+      default: "",
+    },
+
+    city: {
+      type: String,
+      required: true,
+    },
+
+    state: {
+      type: String,
+      required: true,
+    },
+
+    postalCode: {
+      type: String,
+      required: true,
+    },
+
+    country: {
+      type: String,
+      required: true,
+    },
   },
   { _id: false }
 );
+
+// =====================================================
+// INVOICE SCHEMA
+// =====================================================
 
 const invoiceSchema = new Schema(
   {
@@ -103,10 +139,26 @@ const invoiceSchema = new Schema(
     },
 
     customerSnapshot: {
-      name: { type: String, required: true },
-      phone: { type: String, required: true },
-      email: { type: String, default: "" },
-      gstin: { type: String, default: "" },
+      name: {
+        type: String,
+        required: true,
+      },
+
+      phone: {
+        type: String,
+        required: true,
+      },
+
+      email: {
+        type: String,
+        default: "",
+      },
+
+      gstin: {
+        type: String,
+        default: "",
+      },
+
       address: {
         type: billingAddressSchema,
         required: true,
@@ -117,7 +169,6 @@ const invoiceSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: "Booking",
       default: null,
-      index: true,
     },
 
     items: {
@@ -242,10 +293,18 @@ const invoiceSchema = new Schema(
   }
 );
 
+// =====================================================
+// COMPOUND INDEXES
+// =====================================================
+
 invoiceSchema.index({ customer: 1, invoiceDate: -1 });
+
 invoiceSchema.index({ status: 1, dueDate: 1 });
+
 invoiceSchema.index({ createdAt: -1 });
 
+// One non-cancelled invoice per booking.
+// Multiple invoices without a booking are allowed.
 invoiceSchema.index(
   { booking: 1 },
   {
@@ -256,6 +315,10 @@ invoiceSchema.index(
     },
   }
 );
+
+// =====================================================
+// TYPES & MODEL EXPORT
+// =====================================================
 
 export type IInvoice = InferSchemaType<typeof invoiceSchema> & {
   _id: Types.ObjectId;
