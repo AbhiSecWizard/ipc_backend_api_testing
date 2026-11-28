@@ -1,52 +1,73 @@
-import mongoose, { Schema, Types } from "mongoose";
 
+import mongoose, { Schema, type InferSchemaType } from "mongoose";
+
+// Role schema
 const roleSchema = new Schema(
   {
     name: {
       type: String,
       required: true,
       trim: true,
-      maxlength: 80
+      maxlength: 80,
     },
+
     slug: {
       type: String,
       required: true,
       unique: true,
       trim: true,
-      lowercase: true
+      lowercase: true,
     },
+
     description: {
       type: String,
       trim: true,
-      maxlength: 500
+      maxlength: 500,
     },
-    permissions: [{
-      type: Schema.Types.ObjectId,
-      ref: "Permission"
-    }],
+
+    permissions: [
+      {
+        type: Schema.Types.ObjectId,
+        ref: "Permission",
+      },
+    ],
+
     isSystem: {
       type: Boolean,
-      default: false
+      default: false,
     },
+
     isActive: {
       type: Boolean,
-      default: true
+      default: true,
     },
+
     createdBy: {
       type: Schema.Types.ObjectId,
       ref: "User",
-      required: true
+      required: true,
     },
+
     updatedBy: {
       type: Schema.Types.ObjectId,
-      ref: "User"
-    }
+      ref: "User",
+    },
   },
-  { timestamps: true }
+  {
+    timestamps: true,
+  }
 );
 
+// Indexes
 roleSchema.index({ name: 1 }, { unique: true });
 
-export const Role =
-  mongoose.models.Role ||
-  mongoose.model("Role", roleSchema);
+// Infer role type from schema
+export type IRole = InferSchemaType<typeof roleSchema>;
+
+// Reuse existing model or create a new one
+export const Role: mongoose.Model<IRole> =
+  (mongoose.models.Role as mongoose.Model<IRole> | undefined) ??
+  mongoose.model<IRole>("Role", roleSchema);
+
+
+  

@@ -1,7 +1,14 @@
-import { Types } from "mongoose";
-import { ActivityLog } from "../../database/models/activity-log.model.js";
+
+import { Types, type FilterQuery } from "mongoose";
+
+import {
+  ActivityLog,
+  type IActivityLog,
+} from "../../database/models/activity-log.model.js";
+
 import { AppError } from "../../shared/errors/app-error.js";
 
+// Create Activity Log Input
 interface CreateActivityLogInput {
   userId?: string;
   action: string;
@@ -14,64 +21,142 @@ interface CreateActivityLogInput {
   userAgent?: string;
 }
 
+// Activity Log Query
+interface ActivityLogQuery {
+  userId?: string;
+  module?: string;
+  action?: string;
+  from?: string;
+  to?: string;
+  page: number;
+  limit: number;
+}
+
+// Activity Log Service
 export class ActivityLogService {
+  // Create Activity Log
   static async create(data: CreateActivityLogInput) {
+    if (data.userId && !Types.ObjectId.isValid(data.userId)) {
+      throw new AppError("Invalid user ID", 400);
+    }
+
+    if (data.entityId && !Types.ObjectId.isValid(data.entityId)) {
+      throw new AppError("Invalid entity ID", 400);
+    }
+
     return ActivityLog.create({
-      user: data.userId ? new Types.ObjectId(data.userId) : undefined,
+      user: data.userId
+        ? new Types.ObjectId(data.userId)
+        : undefined,
+
       action: data.action,
       module: data.module,
       description: data.description,
+
       entityType: data.entityType,
-      entityId: data.entityId ? new Types.ObjectId(data.entityId) : undefined,
+
+      entityId: data.entityId
+        ? new Types.ObjectId(data.entityId)
+        : undefined,
+
       metadata: data.metadata ?? {},
       ipAddress: data.ipAddress,
-      userAgent: data.userAgent
+      userAgent: data.userAgent,
     });
   }
 
-  static async list(query: any) {
-    const filter: Record<string, any> = {};
+  // Get Activity Logs with Filters and Pagination
+  static async list(query: ActivityLogQuery) {
+    const filter: FilterQuery<IActivityLog> = {};
 
-    if (query.userId) filter.user = query.userId;
-    if (query.module) filter.module = query.module;
-    if (query.action) filter.action = query.action;
-
-    if (query.from || query.to) {
-      filter.createdAt = {};
-      if (query.from) filter.createdAt.$gte = new Date(query.from);
-      if (query.to) {
-        const end = new Date(query.to);
-        end.setHours(23, 59, 59, 999);
-        filter.createdAt.$lte = end;
+    if (query.userId) {
+      if (!Types.ObjectId.isValid(query.userId)) {
+        throw new AppError("Invalid user ID", 400);
       }
+
+      filter.user = new Types.ObjectId(query.userId);
     }
 
-    const skip = (query.page - 1) * query.limit;
+    if (query.module) {
+      filter.module = query.module;
+    }
+
+    if (query.action) {
+      filter.action = query.action;
+    }
+
+    if (query.from || query.to) {
+      const dateFilter: {
+        $gte?: Date;
+        $lte?: Date;
+      } = {};
+
+      if (query.from) {
+        const startDate = new Date(query.from);
+
+        if (Number.isNaN(startDate.getTime())) {
+          throw new AppError("Invalid start date", 400);
+        }
+
+        dateFilter.$gte = startDate;
+      }
+
+      if (query.to) {
+        const endDate = new Date(query.to);
+
+        if (Number.isNaN(endDate.getTime())) {
+          throw new AppError("Invalid end date", 400);
+        }
+
+        endDate.setHours(23, 59, 59, 999);
+        dateFilter.$lte = endDate;
+      }
+
+      filter.createdAt = dateFilter;
+    }
+
+    const page = Math.max(1, Math.floor(query.page || 1));
+    const limit = Math.min(
+      100,
+      Math.max(1, Math.floor(query.limit || 10))
+    );
+
+    const skip = (page - 1) * limit;
 
     const [items, total] = await Promise.all([
       ActivityLog.find(filter)
         .populate("user", "name email role")
         .sort({ createdAt: -1 })
         .skip(skip)
-        .limit(query.limit),
-      ActivityLog.countDocuments(filter)
+        .limit(limit),
+
+      ActivityLog.countDocuments(filter),
     ]);
 
     return {
       items,
       pagination: {
         total,
-        page: query.page,
-        limit: query.limit,
-        pages: Math.ceil(total / query.limit)
-      }
+        page,
+        limit,
+        pages: Math.ceil(total / limit),
+      },
     };
   }
 
-  static async getById(id: string) {
-    const log = await ActivityLog.findById(id).populate("user", "name email role");
+  // Get Activity Log By ID
+  static async getById(id: string | undefined) {
+    if (!id || !Types.ObjectId.isValid(id)) {
+      throw new AppError("Invalid activity log ID", 400);
+    }
 
-    if (!log) throw new AppError("Activity log not found", 404);
+    const log = await ActivityLog.findById(id)
+      .populate("user", "name email role");
+
+    if (!log) {
+      throw new AppError("Activity log not found", 404);
+    }
+
     return log;
   }
 }
