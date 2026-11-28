@@ -1,5 +1,5 @@
 
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 
 export const generalRateLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
