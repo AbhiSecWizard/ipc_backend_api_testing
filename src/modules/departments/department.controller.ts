@@ -1,7 +1,12 @@
 import type { Request, Response } from "express";
 
 import { asyncHandler } from "../../shared/utils/async-handler.js";
+import {
+  getRequiredParam,
+  getValidatedQuery
+} from "../../shared/utils/request.js";
 import { DepartmentService } from "./department.service.js";
+import { departmentQuerySchema } from "./department.validation.js";
 
 export class DepartmentController {
   static create = asyncHandler(
@@ -22,7 +27,7 @@ export class DepartmentController {
   static list = asyncHandler(
     async (req: Request, res: Response) => {
       const result = await DepartmentService.list(
-        req.query as never
+        getValidatedQuery(req, departmentQuerySchema)
       );
 
       res.status(200).json({
@@ -36,7 +41,7 @@ export class DepartmentController {
   static getById = asyncHandler(
     async (req: Request, res: Response) => {
       const result = await DepartmentService.getById(
-        req.params.id as string
+        getRequiredParam(req, "id")
       );
 
       res.status(200).json({
@@ -49,7 +54,7 @@ export class DepartmentController {
   static update = asyncHandler(
     async (req: Request, res: Response) => {
       const department = await DepartmentService.update(
-        req.params.id as string,
+        getRequiredParam(req, "id"),
         req.body,
         req.user!.id
       );
@@ -65,7 +70,7 @@ export class DepartmentController {
   static remove = asyncHandler(
     async (req: Request, res: Response) => {
       await DepartmentService.remove(
-        req.params.id as string,
+        getRequiredParam(req, "id"),
         req.user!.id
       );
 
@@ -79,10 +84,10 @@ export class DepartmentController {
   static getEmployees = asyncHandler(
     async (req: Request, res: Response) => {
       const result = await DepartmentService.getEmployees(
-        req.params.id as string,
+        getRequiredParam(req, "id"),
         {
-          page: Number(req.query.page ?? 1),
-          limit: Number(req.query.limit ?? 20)
+          page: getValidatedQuery(req, departmentQuerySchema).page,
+          limit: getValidatedQuery(req, departmentQuerySchema).limit
         }
       );
 

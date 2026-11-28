@@ -1,5 +1,9 @@
 import { randomBytes } from "node:crypto";
-import mongoose, { Types, type FilterQuery } from "mongoose";
+import mongoose, {
+  Types,
+  type FilterQuery,
+  type HydratedDocument
+} from "mongoose";
 
 import {
   Complaint,
@@ -51,8 +55,8 @@ function validateId(id: string): void {
 }
 
 function ensureComplaint(
-  complaint: IComplaint | null
-): asserts complaint is IComplaint {
+  complaint: HydratedDocument<IComplaint> | null
+): asserts complaint is HydratedDocument<IComplaint> {
   if (!complaint) {
     throw new AppError(
       "Complaint not found",

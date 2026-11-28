@@ -1,6 +1,6 @@
 import mongoose, { Schema, Types } from "mongoose";
 
-export interface LeaveDocument extends mongoose.Document {
+export interface LeaveDocument {
   employee: Types.ObjectId;
   leaveType: "casual" | "sick" | "earned" | "unpaid" | "other";
   startDate: Date;
@@ -44,6 +44,6 @@ const leaveSchema = new Schema<LeaveDocument>(
 
 leaveSchema.index({ employee: 1, startDate: 1, endDate: 1 });
 
-export const Leave =
-  mongoose.models.Leave ||
+export const Leave: mongoose.Model<LeaveDocument> =
+  (mongoose.models.Leave as mongoose.Model<LeaveDocument> | undefined) ??
   mongoose.model<LeaveDocument>("Leave", leaveSchema);

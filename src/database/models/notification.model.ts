@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, type InferSchemaType } from "mongoose";
 
 const notificationSchema = new Schema(
   {
@@ -65,6 +65,8 @@ notificationSchema.index(
   { expireAfterSeconds: 0, partialFilterExpression: { expiresAt: { $type: "date" } } }
 );
 
-export const Notification =
-  mongoose.models.Notification ||
-  mongoose.model("Notification", notificationSchema);
+export type NotificationDocument = InferSchemaType<typeof notificationSchema>;
+
+export const Notification: mongoose.Model<NotificationDocument> =
+  (mongoose.models.Notification as mongoose.Model<NotificationDocument> | undefined) ??
+  mongoose.model<NotificationDocument>("Notification", notificationSchema);

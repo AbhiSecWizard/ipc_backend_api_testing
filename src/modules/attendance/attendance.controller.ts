@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../shared/utils/async-handler.js";
+import { getRequiredParam } from "../../shared/utils/request.js";
 import { AttendanceService } from "./attendance.service.js";
 
 export const createAttendance = asyncHandler(async (req: Request, res: Response) => {
@@ -13,12 +14,12 @@ export const listAttendance = asyncHandler(async (req: Request, res: Response) =
 });
 
 export const getAttendance = asyncHandler(async (req: Request, res: Response) => {
-  const result = await AttendanceService.getById(req.params.id);
+  const result = await AttendanceService.getById(getRequiredParam(req, "id"));
   res.json({ success: true, data: result });
 });
 
 export const updateAttendance = asyncHandler(async (req: Request, res: Response) => {
-  const result = await AttendanceService.update(req.params.id, req.body, req.user!.id);
+  const result = await AttendanceService.update(getRequiredParam(req, "id"), req.body, req.user!.id);
   res.json({ success: true, message: "Attendance updated", data: result });
 });
 
@@ -50,6 +51,6 @@ export const attendanceSummary = asyncHandler(async (req: Request, res: Response
 });
 
 export const deleteAttendance = asyncHandler(async (req: Request, res: Response) => {
-  const result = await AttendanceService.delete(req.params.id);
+  const result = await AttendanceService.delete(getRequiredParam(req, "id"));
   res.json({ success: true, ...result });
 });

@@ -132,9 +132,6 @@ feedbackSchema.index({
   date: -1
 });
 
-export const Feedback =
-  mongoose.models.Feedback ||
-  mongoose.model<IFeedback>(
-    "Feedback",
-    feedbackSchema
-  );
+export const Feedback: mongoose.Model<IFeedback> =
+  (mongoose.models.Feedback as mongoose.Model<IFeedback> | undefined) ??
+  mongoose.model<IFeedback>("Feedback", feedbackSchema);

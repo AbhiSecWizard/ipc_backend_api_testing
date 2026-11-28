@@ -3,16 +3,20 @@ import type { Request, Response } from "express";
 
 import { AppError } from "../../shared/errors/app-error.js";
 import { asyncHandler } from "../../shared/utils/async-handler.js";
+import {
+  getRequiredParam,
+  getValidatedQuery
+} from "../../shared/utils/request.js";
 
 import * as complaintService from "./complaint.service.js";
 
 import type {
-  ComplaintQuery,
   UpdateComplaintInput,
   UpdateComplaintStatusInput,
   AssignComplaintInput,
   AddComplaintTimelineInput
 } from "./complaint.types.js";
+import { complaintQuerySchema } from "./complaint.validation.js";
 
 function getUser(req: Request) {
   if (!req.user?.id) {
@@ -46,7 +50,7 @@ export const createComplaint = asyncHandler(
 
 export const listComplaints = asyncHandler(
   async (req: Request, res: Response) => {
-    const query = req.query as unknown as ComplaintQuery;
+    const query = getValidatedQuery(req, complaintQuerySchema);
 
     const result = await complaintService.listComplaints(query);
 
@@ -62,7 +66,7 @@ export const listComplaints = asyncHandler(
 export const getComplaint = asyncHandler(
   async (req: Request, res: Response) => {
     const complaint = await complaintService.getComplaintById(
-      req.params.id
+      getRequiredParam(req, "id")
     );
 
     res.status(200).json({
@@ -77,7 +81,7 @@ export const updateComplaint = asyncHandler(
     const user = getUser(req);
 
     const complaint = await complaintService.updateComplaint(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.body as UpdateComplaintInput,
       user.id
     );
@@ -95,7 +99,7 @@ export const updateComplaintStatus = asyncHandler(
     const user = getUser(req);
 
     const complaint = await complaintService.updateComplaintStatus(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.body as UpdateComplaintStatusInput,
       user.id,
       user.name
@@ -114,7 +118,7 @@ export const assignComplaint = asyncHandler(
     const user = getUser(req);
 
     const complaint = await complaintService.assignComplaint(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.body as AssignComplaintInput,
       user.id,
       user.name
@@ -133,7 +137,7 @@ export const addComplaintTimeline = asyncHandler(
     const user = getUser(req);
 
     const complaint = await complaintService.addComplaintTimeline(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.body as AddComplaintTimelineInput,
       user.id,
       user.name
@@ -149,14 +153,11 @@ export const addComplaintTimeline = asyncHandler(
 
 export const customerComplaintHistory = asyncHandler(
   async (req: Request, res: Response) => {
-    const page = Number(req.query.page ?? 1);
-    const limit = Number(req.query.limit ?? 20);
-
     const result =
       await complaintService.getCustomerComplaintHistory(
-        req.params.customerId,
-        page,
-        limit
+        getRequiredParam(req, "customerId"),
+        getValidatedQuery(req, complaintQuerySchema).page,
+        getValidatedQuery(req, complaintQuerySchema).limit
       );
 
     res.status(200).json({
@@ -172,7 +173,7 @@ export const archiveComplaint = asyncHandler(
     const user = getUser(req);
 
     const result = await complaintService.archiveComplaint(
-      req.params.id,
+      getRequiredParam(req, "id"),
       user.id
     );
 

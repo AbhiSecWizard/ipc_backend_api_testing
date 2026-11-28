@@ -212,6 +212,14 @@ export class PaymentService {
           { session }
         );
 
+        if (!payment) {
+          throw new AppError(
+            "Payment could not be created",
+            500,
+            "PAYMENT_CREATE_FAILED"
+          );
+        }
+
         const updatedInvoice = await Invoice.findById(
           invoice._id
         ).session(session);

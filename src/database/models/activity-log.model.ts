@@ -1,6 +1,20 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, Types } from "mongoose";
 
-const activityLogSchema = new Schema(
+export interface IActivityLog {
+  user?: Types.ObjectId;
+  action: string;
+  module: string;
+  description: string;
+  entityType?: string;
+  entityId?: Types.ObjectId;
+  metadata?: Record<string, unknown>;
+  ipAddress?: string;
+  userAgent?: string;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+const activityLogSchema = new Schema<IActivityLog>(
   {
     user: {
       type: Schema.Types.ObjectId,
@@ -54,6 +68,6 @@ const activityLogSchema = new Schema(
 activityLogSchema.index({ createdAt: -1 });
 activityLogSchema.index({ module: 1, action: 1, createdAt: -1 });
 
-export const ActivityLog =
-  mongoose.models.ActivityLog ||
-  mongoose.model("ActivityLog", activityLogSchema);
+export const ActivityLog: mongoose.Model<IActivityLog> =
+  (mongoose.models.ActivityLog as mongoose.Model<IActivityLog> | undefined) ??
+  mongoose.model<IActivityLog>("ActivityLog", activityLogSchema);

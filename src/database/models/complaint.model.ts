@@ -282,9 +282,6 @@ complaintSchema.index({
   isDeleted: 1
 });
 
-export const Complaint =
-  mongoose.models.Complaint ||
-  mongoose.model<IComplaint>(
-    "Complaint",
-    complaintSchema
-  );
+export const Complaint: mongoose.Model<IComplaint> =
+  (mongoose.models.Complaint as mongoose.Model<IComplaint> | undefined) ??
+  mongoose.model<IComplaint>("Complaint", complaintSchema);

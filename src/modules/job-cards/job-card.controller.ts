@@ -6,6 +6,11 @@ import type {
 } from "express";
 
 import * as jobCardService from "./job-card.service.js";
+import {
+  getRequiredParam,
+  getValidatedQuery
+} from "../../shared/utils/request.js";
+import { jobCardListQuerySchema } from "./job-card.validation.js";
 
 import type {
   CreateJobCardInput,
@@ -13,7 +18,6 @@ import type {
   UpdateJobCardStatusInput,
   AssignJobTechnicianInput,
   AddJobProgressInput,
-  JobCardQuery
 } from "./job-card.types.js";
 
 export async function createJobCardController(
@@ -44,7 +48,7 @@ export async function listJobCardsController(
 ) {
   try {
     const result = await jobCardService.listJobCards(
-      req.query as unknown as JobCardQuery
+      getValidatedQuery(req, jobCardListQuerySchema)
     );
 
     res.status(200).json({
@@ -64,7 +68,7 @@ export async function getJobCardController(
 ) {
   try {
     const result = await jobCardService.getJobCardById(
-      req.params.id as string
+      getRequiredParam(req, "id")
     );
 
     res.status(200).json({
@@ -83,7 +87,7 @@ export async function updateJobCardController(
 ) {
   try {
     const result = await jobCardService.updateJobCard(
-      req.params.id as string,
+      getRequiredParam(req, "id"),
       req.body as UpdateJobCardInput,
       req.user!.id
     );
@@ -105,7 +109,7 @@ export async function updateJobCardStatusController(
 ) {
   try {
     const result = await jobCardService.updateJobCardStatus(
-      req.params.id as string,
+      getRequiredParam(req, "id"),
       req.body as UpdateJobCardStatusInput,
       req.user!.id
     );
@@ -127,7 +131,7 @@ export async function assignJobTechnicianController(
 ) {
   try {
     const result = await jobCardService.assignJobTechnician(
-      req.params.id as string,
+      getRequiredParam(req, "id"),
       req.body as AssignJobTechnicianInput,
       req.user!.id
     );
@@ -149,7 +153,7 @@ export async function addJobProgressController(
 ) {
   try {
     const result = await jobCardService.addJobProgress(
-      req.params.id as string,
+      getRequiredParam(req, "id"),
       req.body as AddJobProgressInput,
       req.user!.id
     );

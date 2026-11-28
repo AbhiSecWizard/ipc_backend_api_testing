@@ -531,7 +531,16 @@ export async function getCustomerInvoices(
   customerId: string,
   page: number,
   limit: number
-) {
+): Promise<{
+  customer: unknown;
+  data: unknown[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}> {
   await refreshOverdueInvoices();
 
   const customer = await Customer.findById(customerId).lean();

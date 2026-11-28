@@ -7,6 +7,11 @@ import type {
   UpdateTechnicianInput
 } from "./technicians.types.js";
 import type { TechnicianAvailability } from "../../database/models/employee.model.js";
+import {
+  getRequiredParam,
+  getValidatedQuery
+} from "../../shared/utils/request.js";
+import { technicianListQuerySchema } from "./technicians.validation.js";
 
 export async function createTechnicianController(req: Request, res: Response, next: NextFunction) {
   try {
@@ -22,7 +27,9 @@ export async function createTechnicianController(req: Request, res: Response, ne
 
 export async function listTechniciansController(req: Request, res: Response, next: NextFunction) {
   try {
-    const result = await technicianService.listTechnicians(req.query as unknown as TechnicianQuery);
+    const result = await technicianService.listTechnicians(
+      getValidatedQuery(req, technicianListQuerySchema)
+    );
     res.status(200).json({ success: true, data: result.technicians, pagination: result.pagination });
   } catch (error) {
     next(error);
@@ -31,7 +38,7 @@ export async function listTechniciansController(req: Request, res: Response, nex
 
 export async function getTechnicianController(req: Request, res: Response, next: NextFunction) {
   try {
-    const technician = await technicianService.getTechnicianById(req.params.id as string);
+    const technician = await technicianService.getTechnicianById(getRequiredParam(req, "id"));
     res.status(200).json({ success: true, data: technician });
   } catch (error) {
     next(error);
@@ -41,7 +48,7 @@ export async function getTechnicianController(req: Request, res: Response, next:
 export async function updateTechnicianController(req: Request, res: Response, next: NextFunction) {
   try {
     const technician = await technicianService.updateTechnician(
-      req.params.id as string,
+      getRequiredParam(req, "id"),
       req.body as UpdateTechnicianInput,
       req.user!.id
     );
@@ -54,7 +61,7 @@ export async function updateTechnicianController(req: Request, res: Response, ne
 export async function updateTechnicianAvailabilityController(req: Request, res: Response, next: NextFunction) {
   try {
     const technician = await technicianService.updateTechnicianAvailability(
-      req.params.id as string,
+      getRequiredParam(req, "id"),
       req.body.availability as TechnicianAvailability,
       req.user!.id
     );
@@ -67,7 +74,7 @@ export async function updateTechnicianAvailabilityController(req: Request, res: 
 export async function assignBookingController(req: Request, res: Response, next: NextFunction) {
   try {
     const booking = await technicianService.assignBookingToTechnician(
-      req.params.id as string,
+      getRequiredParam(req, "id"),
       req.body as AssignBookingInput,
       req.user!.id
     );
@@ -79,7 +86,7 @@ export async function assignBookingController(req: Request, res: Response, next:
 
 export async function getTechnicianStatsController(req: Request, res: Response, next: NextFunction) {
   try {
-    const stats = await technicianService.getTechnicianStats(req.params.id as string);
+    const stats = await technicianService.getTechnicianStats(getRequiredParam(req, "id"));
     res.status(200).json({ success: true, data: stats });
   } catch (error) {
     next(error);
@@ -88,7 +95,7 @@ export async function getTechnicianStatsController(req: Request, res: Response, 
 
 export async function deleteTechnicianController(req: Request, res: Response, next: NextFunction) {
   try {
-    const result = await technicianService.deleteTechnician(req.params.id as string, req.user!.id);
+    const result = await technicianService.deleteTechnician(getRequiredParam(req, "id"), req.user!.id);
     res.status(200).json({ success: true, message: "Technician archived successfully", data: result });
   } catch (error) {
     next(error);

@@ -81,7 +81,15 @@ export class DepartmentService {
     limit: number;
     search?: string;
     status?: string;
-  }) {
+  }): Promise<{
+    departments: unknown[];
+    pagination: {
+      total: number;
+      page: number;
+      limit: number;
+      totalPages: number;
+    };
+  }> {
     const filter: Record<string, unknown> = {
       isDeleted: false
     };

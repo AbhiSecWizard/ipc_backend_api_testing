@@ -11,7 +11,7 @@ import {
   createRazorpayOrderSchema,
   verifyRazorpayPaymentSchema,
   paymentQuerySchema
-} from "./payment.validation.js";
+} from "../razorpay/razorpay.validation.js";
 
 const router = Router();
 

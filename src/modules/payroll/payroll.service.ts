@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { Payroll } from "../../database/models/payroll.model.js";
+import { Payroll } from "./payroll.model.js";
 import { Employee } from "../../database/models/employee.model.js";
 import { AppError } from "../../shared/errors/app-error.js";
 

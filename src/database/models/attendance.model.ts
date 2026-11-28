@@ -1,6 +1,6 @@
 import mongoose, { Schema, Types } from "mongoose";
 
-export interface AttendanceDocument extends mongoose.Document {
+export interface AttendanceDocument {
   employee: Types.ObjectId;
   attendanceDate: Date;
   checkIn?: Date;
@@ -64,6 +64,6 @@ attendanceSchema.index(
 
 attendanceSchema.index({ attendanceDate: -1, status: 1 });
 
-export const Attendance =
-  mongoose.models.Attendance ||
+export const Attendance: mongoose.Model<AttendanceDocument> =
+  (mongoose.models.Attendance as mongoose.Model<AttendanceDocument> | undefined) ??
   mongoose.model<AttendanceDocument>("Attendance", attendanceSchema);

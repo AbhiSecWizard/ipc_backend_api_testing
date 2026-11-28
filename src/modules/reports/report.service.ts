@@ -269,9 +269,10 @@ export class ReportService {
   }
 
   static toCsv(rows: Record<string, unknown>[]) {
-    if (!rows.length) return "";
+    const firstRow = rows[0];
+    if (!firstRow) return "";
 
-    const headers = Object.keys(rows[0]);
+    const headers = Object.keys(firstRow);
 
     return [
       headers.map(csvEscape).join(","),

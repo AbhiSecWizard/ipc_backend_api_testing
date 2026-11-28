@@ -5,12 +5,14 @@ import type {
 } from "express";
 
 import { BookingService } from "./booking.service.js";
+import { getRequiredParam } from "../../shared/utils/request.js";
 
 import type {
   CreateBookingInput,
   UpdateBookingInput,
-  BookingQuery,
 } from "./booking.types.js";
+import { bookingQuerySchema } from "./booking.validation.js";
+import { getValidatedQuery } from "../../shared/utils/request.js";
 
 import type {
   BookingStatus,
@@ -45,7 +47,7 @@ export class BookingController {
   ) {
     try {
       const booking = await BookingService.getById(
-        req.params.id
+        getRequiredParam(req, "id")
       );
 
       res.status(200).json({
@@ -64,7 +66,7 @@ export class BookingController {
   ) {
     try {
       const result = await BookingService.list(
-        req.validatedQuery as BookingQuery
+        getValidatedQuery(req, bookingQuerySchema)
       );
 
       res.status(200).json({
@@ -84,7 +86,7 @@ export class BookingController {
   ) {
     try {
       const booking = await BookingService.update(
-        req.params.id,
+        getRequiredParam(req, "id"),
         req.body as UpdateBookingInput,
         req.user!.id
       );
@@ -106,7 +108,7 @@ export class BookingController {
   ) {
     try {
       const booking = await BookingService.updateStatus(
-        req.params.id,
+        getRequiredParam(req, "id"),
         req.body.status as BookingStatus,
         req.user!.id
       );
@@ -128,7 +130,7 @@ export class BookingController {
   ) {
     try {
       await BookingService.softDelete(
-        req.params.id,
+        getRequiredParam(req, "id"),
         req.user!.id
       );
 
@@ -151,7 +153,7 @@ export class BookingController {
       const limit = Number(req.query.limit ?? 10);
 
       const result = await BookingService.customerHistory(
-        req.params.customerId,
+        getRequiredParam(req, "customerId"),
         page,
         limit
       );

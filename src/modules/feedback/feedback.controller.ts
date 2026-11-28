@@ -3,13 +3,15 @@ import type { Request, Response } from "express";
 
 import { AppError } from "../../shared/errors/app-error.js";
 import { asyncHandler } from "../../shared/utils/async-handler.js";
+import {
+  getRequiredParam,
+  getValidatedQuery
+} from "../../shared/utils/request.js";
 
 import * as feedbackService from "./feedback.service.js";
 
-import type {
-  FeedbackQuery,
-  UpdateFeedbackInput
-} from "./feedback.types.js";
+import type { UpdateFeedbackInput } from "./feedback.types.js";
+import { feedbackQuerySchema } from "./feedback.validation.js";
 
 function getUserId(req: Request): string {
   if (!req.user?.id) {
@@ -40,7 +42,7 @@ export const createFeedback = asyncHandler(
 
 export const listFeedback = asyncHandler(
   async (req: Request, res: Response) => {
-    const query = req.query as unknown as FeedbackQuery;
+    const query = getValidatedQuery(req, feedbackQuerySchema);
 
     const result = await feedbackService.listFeedback(query);
 
@@ -55,7 +57,7 @@ export const listFeedback = asyncHandler(
 export const getFeedback = asyncHandler(
   async (req: Request, res: Response) => {
     const feedback = await feedbackService.getFeedbackById(
-      req.params.id
+      getRequiredParam(req, "id")
     );
 
     res.status(200).json({
@@ -68,7 +70,7 @@ export const getFeedback = asyncHandler(
 export const updateFeedback = asyncHandler(
   async (req: Request, res: Response) => {
     const feedback = await feedbackService.updateFeedback(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.body as UpdateFeedbackInput,
       getUserId(req)
     );
@@ -96,7 +98,7 @@ export const getFeedbackSummary = asyncHandler(
 export const archiveFeedback = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await feedbackService.archiveFeedback(
-      req.params.id,
+      getRequiredParam(req, "id"),
       getUserId(req)
     );
 

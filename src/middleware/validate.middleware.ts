@@ -39,6 +39,7 @@ export function validateQuery(schema: ZodType): RequestHandler {
       return;
     }
 
+    req.validatedQuery = result.data;
     Object.defineProperty(req, "query", {
       configurable: true,
       enumerable: true,

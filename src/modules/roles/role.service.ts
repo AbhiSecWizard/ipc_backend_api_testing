@@ -3,6 +3,22 @@ import { Role } from "../../database/models/role.model.js";
 import { Permission } from "../../database/models/permission.model.js";
 import { AppError } from "../../shared/errors/app-error.js";
 
+function parsePermissionIds(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    throw new AppError("Permissions must be an array", 400);
+  }
+
+  const ids = value.map((id: unknown) => {
+    if (typeof id !== "string" || !Types.ObjectId.isValid(id)) {
+      throw new AppError("Invalid permission ID", 400);
+    }
+
+    return id;
+  });
+
+  return [...new Set(ids)];
+}
+
 export class RoleService {
   static async create(data: any, userId: string) {
     const existing = await Role.findOne({
@@ -13,7 +29,7 @@ export class RoleService {
       throw new AppError("Role name or slug already exists", 409);
     }
 
-    const permissionIds = [...new Set(data.permissions ?? [])];
+    const permissionIds = parsePermissionIds(data.permissions ?? []);
 
     if (permissionIds.length) {
       const count = await Permission.countDocuments({
@@ -58,7 +74,7 @@ export class RoleService {
     }
 
     if (data.permissions) {
-      const permissionIds = [...new Set(data.permissions)];
+      const permissionIds = parsePermissionIds(data.permissions);
 
       const count = await Permission.countDocuments({
         _id: { $in: permissionIds },
@@ -69,9 +85,7 @@ export class RoleService {
         throw new AppError("One or more permissions are invalid or inactive", 400);
       }
 
-      role.permissions = permissionIds.map(
-        (id: string) => new Types.ObjectId(id)
-      ) as any;
+      role.permissions = permissionIds.map((id) => new Types.ObjectId(id));
     }
 
     if (data.name !== undefined) role.name = data.name;

@@ -1,6 +1,6 @@
 import mongoose, { Schema, Types } from "mongoose";
 
-export interface PayrollDocument extends mongoose.Document {
+export interface PayrollDocument {
   employee: Types.ObjectId;
   month: number;
   year: number;
@@ -62,6 +62,6 @@ const payrollSchema = new Schema<PayrollDocument>(
 payrollSchema.index({ employee: 1, month: 1, year: 1 }, { unique: true });
 payrollSchema.index({ year: -1, month: -1, status: 1 });
 
-export const Payroll =
-  mongoose.models.Payroll ||
+export const Payroll: mongoose.Model<PayrollDocument> =
+  (mongoose.models.Payroll as mongoose.Model<PayrollDocument> | undefined) ??
   mongoose.model<PayrollDocument>("Payroll", payrollSchema);

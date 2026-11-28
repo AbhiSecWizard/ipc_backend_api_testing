@@ -1,6 +1,6 @@
 import mongoose, { Schema, Types } from "mongoose";
 
-export interface EmployeeDocumentRecord extends mongoose.Document {
+export interface EmployeeDocumentRecord {
   employee: Types.ObjectId;
   documentType: string;
   documentName: string;
@@ -70,6 +70,6 @@ const employeeDocumentSchema = new Schema<EmployeeDocumentRecord>(
 
 employeeDocumentSchema.index({ employee: 1, documentType: 1, isDeleted: 1 });
 
-export const EmployeeDocument =
-  mongoose.models.EmployeeDocument ||
+export const EmployeeDocument: mongoose.Model<EmployeeDocumentRecord> =
+  (mongoose.models.EmployeeDocument as mongoose.Model<EmployeeDocumentRecord> | undefined) ??
   mongoose.model<EmployeeDocumentRecord>("EmployeeDocument", employeeDocumentSchema);

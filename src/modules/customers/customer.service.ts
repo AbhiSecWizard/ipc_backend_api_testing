@@ -126,7 +126,15 @@ export async function createCustomer(
 
 export async function listCustomers(
   query: CustomerListQuery
-) {
+): Promise<{
+  customers: ICustomer[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+}> {
   const {
     page,
     limit,
@@ -187,7 +195,7 @@ export async function listCustomers(
   };
 }
 
-export async function getCustomerById(id: string) {
+export async function getCustomerById(id: string): Promise<ICustomer> {
   ensureValidId(id);
 
   const customer = await Customer.findById(id).lean();
@@ -250,7 +258,7 @@ export async function updateCustomer(
 
   if (input.address !== undefined) {
     update.address = {
-      ...customer.address.toObject(),
+      ...customer.address,
       ...input.address
     };
   }

@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../shared/utils/async-handler.js";
+import { getRequiredParam } from "../../shared/utils/request.js";
 import { NotificationService } from "./notification.service.js";
 
 export const createNotification = asyncHandler(async (req: Request, res: Response) => {
@@ -18,7 +19,7 @@ export const unreadNotificationCount = asyncHandler(async (req: Request, res: Re
 });
 
 export const markNotificationRead = asyncHandler(async (req: Request, res: Response) => {
-  const result = await NotificationService.markRead(req.params.id, req.user!.id);
+  const result = await NotificationService.markRead(getRequiredParam(req, "id"), req.user!.id);
   res.json({ success: true, message: "Notification marked as read", data: result });
 });
 
@@ -28,6 +29,6 @@ export const markAllNotificationsRead = asyncHandler(async (req: Request, res: R
 });
 
 export const deleteNotification = asyncHandler(async (req: Request, res: Response) => {
-  const result = await NotificationService.delete(req.params.id, req.user!.id);
+  const result = await NotificationService.delete(getRequiredParam(req, "id"), req.user!.id);
   res.json({ success: true, ...result });
 });

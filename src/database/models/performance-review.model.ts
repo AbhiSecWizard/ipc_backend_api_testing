@@ -1,4 +1,4 @@
-import mongoose, { Schema, Types } from "mongoose";
+import mongoose, { Schema, type InferSchemaType } from "mongoose";
 
 const goalSchema = new Schema(
   {
@@ -56,6 +56,12 @@ performanceReviewSchema.index({
   reviewPeriodEnd: 1
 });
 
-export const PerformanceReview =
-  mongoose.models.PerformanceReview ||
-  mongoose.model("PerformanceReview", performanceReviewSchema);
+export type PerformanceReviewDocument =
+  InferSchemaType<typeof performanceReviewSchema>;
+
+export const PerformanceReview: mongoose.Model<PerformanceReviewDocument> =
+  (mongoose.models.PerformanceReview as mongoose.Model<PerformanceReviewDocument> | undefined) ??
+  mongoose.model<PerformanceReviewDocument>(
+    "PerformanceReview",
+    performanceReviewSchema
+  );

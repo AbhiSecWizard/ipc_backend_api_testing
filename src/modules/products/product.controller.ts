@@ -2,6 +2,7 @@
 import type { Request, Response, NextFunction } from "express";
 
 import * as productService from "./product.service.js";
+import { getRequiredParam } from "../../shared/utils/request.js";
 
 export async function createProductController(
   req: Request,
@@ -48,7 +49,7 @@ export async function getProductByIdController(
 ) {
   try {
     const product = await productService.getProductById(
-      req.params.id
+      getRequiredParam(req, "id")
     );
 
     res.status(200).json({
@@ -67,7 +68,7 @@ export async function updateProductController(
 ) {
   try {
     const product = await productService.updateProduct(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.body,
       req.user!.id
     );
@@ -89,7 +90,7 @@ export async function updateProductStatusController(
 ) {
   try {
     const product = await productService.updateProductStatus(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.body.status,
       req.user!.id
     );
@@ -111,7 +112,7 @@ export async function archiveProductController(
 ) {
   try {
     const product = await productService.archiveProduct(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.user!.id
     );
 

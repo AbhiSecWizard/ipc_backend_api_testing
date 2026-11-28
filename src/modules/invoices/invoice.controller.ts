@@ -1,7 +1,12 @@
 import type { Request, Response } from "express";
 
 import { asyncHandler } from "../../shared/utils/async-handler.js";
+import {
+  getRequiredParam,
+  getValidatedQuery
+} from "../../shared/utils/request.js";
 import * as invoiceService from "./invoice.service.js";
+import { invoiceListQuerySchema } from "./invoice.validation.js";
 
 export const createInvoice = asyncHandler(
   async (req: Request, res: Response) => {
@@ -21,7 +26,7 @@ export const createInvoice = asyncHandler(
 export const getInvoices = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await invoiceService.getInvoices(
-      req.query as never
+      getValidatedQuery(req, invoiceListQuerySchema)
     );
 
     res.status(200).json({
@@ -34,7 +39,7 @@ export const getInvoices = asyncHandler(
 export const getInvoiceById = asyncHandler(
   async (req: Request, res: Response) => {
     const data = await invoiceService.getInvoiceById(
-      req.params.id!
+      getRequiredParam(req, "id")
     );
 
     res.status(200).json({
@@ -47,7 +52,7 @@ export const getInvoiceById = asyncHandler(
 export const updateInvoice = asyncHandler(
   async (req: Request, res: Response) => {
     const data = await invoiceService.updateInvoice(
-      req.params.id!,
+      getRequiredParam(req, "id"),
       req.body,
       req.user!.id
     );
@@ -63,7 +68,7 @@ export const updateInvoice = asyncHandler(
 export const issueInvoice = asyncHandler(
   async (req: Request, res: Response) => {
     const data = await invoiceService.issueInvoice(
-      req.params.id!,
+      getRequiredParam(req, "id"),
       req.user!.id
     );
 
@@ -78,7 +83,7 @@ export const issueInvoice = asyncHandler(
 export const cancelInvoice = asyncHandler(
   async (req: Request, res: Response) => {
     const data = await invoiceService.cancelInvoice(
-      req.params.id!,
+      getRequiredParam(req, "id"),
       req.body.reason,
       req.user!.id
     );
@@ -93,15 +98,13 @@ export const cancelInvoice = asyncHandler(
 
 export const getCustomerInvoices = asyncHandler(
   async (req: Request, res: Response) => {
-    const page = Math.max(1, Number(req.query.page) || 1);
-
-    const limit = Math.min(
-      100,
-      Math.max(1, Number(req.query.limit) || 10)
+    const { page, limit } = getValidatedQuery(
+      req,
+      invoiceListQuerySchema
     );
 
     const result = await invoiceService.getCustomerInvoices(
-      req.params.customerId!,
+      getRequiredParam(req, "customerId"),
       page,
       limit
     );

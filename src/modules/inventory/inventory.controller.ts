@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 
 import * as inventoryService from "./inventory.service.js";
 import { asyncHandler } from "../../shared/utils/async-handler.js";
+import { getRequiredParam } from "../../shared/utils/request.js";
 
 export const stockInController = asyncHandler(
   async (req: Request, res: Response) => {
@@ -64,7 +65,7 @@ export const getInventoryController = asyncHandler(
 export const getInventoryByProductController = asyncHandler(
   async (req: Request, res: Response) => {
     const result = await inventoryService.getInventoryByProduct(
-      req.params.productId
+      getRequiredParam(req, "productId")
     );
 
     res.status(200).json({
@@ -114,7 +115,7 @@ export const getInventoryMovementsController = asyncHandler(
 export const getInventoryMovementByIdController = asyncHandler(
   async (req: Request, res: Response) => {
     const data = await inventoryService.getInventoryMovementById(
-      req.params.id
+      getRequiredParam(req, "id")
     );
 
     res.status(200).json({

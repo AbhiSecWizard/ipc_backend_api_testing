@@ -1,4 +1,4 @@
-import mongoose, { Schema, Types } from "mongoose";
+import mongoose, { Schema, type InferSchemaType } from "mongoose";
 
 const systemSettingSchema = new Schema(
   {
@@ -63,6 +63,9 @@ const systemSettingSchema = new Schema(
   { timestamps: true }
 );
 
-export const SystemSetting =
-  mongoose.models.SystemSetting ||
-  mongoose.model("SystemSetting", systemSettingSchema);
+export type SystemSettingDocument =
+  InferSchemaType<typeof systemSettingSchema>;
+
+export const SystemSetting: mongoose.Model<SystemSettingDocument> =
+  (mongoose.models.SystemSetting as mongoose.Model<SystemSettingDocument> | undefined) ??
+  mongoose.model<SystemSettingDocument>("SystemSetting", systemSettingSchema);

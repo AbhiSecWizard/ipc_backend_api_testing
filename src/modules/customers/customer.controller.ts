@@ -3,13 +3,18 @@ import type { Request, Response } from "express";
 
 import { AppError } from "../../shared/errors/app-error.js";
 import { asyncHandler } from "../../shared/utils/async-handler.js";
+import {
+  getRequiredParam,
+  getValidatedQuery
+} from "../../shared/utils/request.js";
 
 import * as customerService from "./customer.service.js";
 
-import type {
-  CustomerListQuery,
-  UpdateCustomerInput
-} from "./customer.types.js";
+import type { UpdateCustomerInput } from "./customer.types.js";
+import {
+  customerBookingQuerySchema,
+  customerListQuerySchema
+} from "./customer.validation.js";
 
 import type {
   CustomerStatus
@@ -44,7 +49,7 @@ export const createCustomer = asyncHandler(
 
 export const listCustomers = asyncHandler(
   async (req: Request, res: Response) => {
-    const query = req.query as unknown as CustomerListQuery;
+    const query = getValidatedQuery(req, customerListQuerySchema);
 
     const result = await customerService.listCustomers(query);
 
@@ -59,7 +64,7 @@ export const listCustomers = asyncHandler(
 export const getCustomer = asyncHandler(
   async (req: Request, res: Response) => {
     const customer = await customerService.getCustomerById(
-      req.params.id
+      getRequiredParam(req, "id")
     );
 
     res.status(200).json({
@@ -72,7 +77,7 @@ export const getCustomer = asyncHandler(
 export const updateCustomer = asyncHandler(
   async (req: Request, res: Response) => {
     const customer = await customerService.updateCustomer(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.body as UpdateCustomerInput,
       getUserId(req)
     );
@@ -88,7 +93,7 @@ export const updateCustomer = asyncHandler(
 export const updateCustomerStatus = asyncHandler(
   async (req: Request, res: Response) => {
     const customer = await customerService.updateCustomerStatus(
-      req.params.id,
+      getRequiredParam(req, "id"),
       req.body.status as CustomerStatus,
       getUserId(req)
     );
@@ -104,7 +109,7 @@ export const updateCustomerStatus = asyncHandler(
 export const archiveCustomer = asyncHandler(
   async (req: Request, res: Response) => {
     const customer = await customerService.archiveCustomer(
-      req.params.id,
+      getRequiredParam(req, "id"),
       getUserId(req)
     );
 
@@ -118,11 +123,13 @@ export const archiveCustomer = asyncHandler(
 
 export const customerBookings = asyncHandler(
   async (req: Request, res: Response) => {
-    const page = Number(req.query.page ?? 1);
-    const limit = Number(req.query.limit ?? 20);
+    const { page, limit } = getValidatedQuery(
+      req,
+      customerBookingQuerySchema
+    );
 
     const result = await customerService.getCustomerBookings(
-      req.params.id,
+      getRequiredParam(req, "id"),
       page,
       limit
     );

@@ -5,6 +5,7 @@ import type {
 } from "express";
 
 import * as productTypeService from "./product-type.service.js";
+import { getRequiredParam } from "../../shared/utils/request.js";
 
 export async function createProductTypeController(
   req: Request,
@@ -56,7 +57,7 @@ export async function getProductTypeByIdController(
   try {
     const productType =
       await productTypeService.getProductTypeById(
-        req.params.id
+        getRequiredParam(req, "id")
       );
 
     res.status(200).json({
@@ -76,7 +77,7 @@ export async function updateProductTypeController(
   try {
     const productType =
       await productTypeService.updateProductType(
-        req.params.id,
+        getRequiredParam(req, "id"),
         req.body,
         req.user!.id
       );
@@ -99,7 +100,7 @@ export async function updateProductTypeStatusController(
   try {
     const productType =
       await productTypeService.updateProductTypeStatus(
-        req.params.id,
+        getRequiredParam(req, "id"),
         req.body.status,
         req.user!.id
       );
@@ -122,7 +123,7 @@ export async function archiveProductTypeController(
   try {
     const productType =
       await productTypeService.archiveProductType(
-        req.params.id,
+        getRequiredParam(req, "id"),
         req.user!.id
       );
 

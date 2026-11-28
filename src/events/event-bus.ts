@@ -1,5 +1,6 @@
 
 import { EventEmitter } from "node:events";
+import type { NotificationDocument } from "../database/models/notification.model.js";
 
 export interface BookingCreatedEvent {
   bookingId: string;
@@ -32,6 +33,35 @@ export interface ERPEventMap {
   "inventory.low_stock": InventoryLowStockEvent;
 }
 
+export interface NotificationRequestedEvent {
+  userIds: string[];
+  title: string;
+  message: string;
+  type?: NotificationDocument["type"];
+  priority?: "low" | "normal" | "high";
+  entityType?: string;
+  entityId?: string;
+  actionUrl?: string;
+  expiresAt?: Date;
+}
+
+export interface ActivityLogRequestedEvent {
+  userId?: string;
+  action: string;
+  module: string;
+  description: string;
+  entityType?: string;
+  entityId?: string;
+  metadata?: Record<string, unknown>;
+  ipAddress?: string;
+  userAgent?: string;
+}
+
+export interface IntegrationEventMap {
+  "notification.requested": NotificationRequestedEvent;
+  "activity-log.requested": ActivityLogRequestedEvent;
+}
+
 const eventBus = new EventEmitter();
 
 eventBus.setMaxListeners(50);
@@ -50,6 +80,17 @@ export function subscribeEvent<K extends keyof ERPEventMap>(
   eventBus.on(event, (payload: ERPEventMap[K]) => {
     void Promise.resolve(handler(payload)).catch((error) => {
       console.error(`Event handler failed: ${event}`, error);
+    });
+  });
+}
+
+export function onIntegrationEvent<K extends keyof IntegrationEventMap>(
+  event: K,
+  handler: (payload: IntegrationEventMap[K]) => void | Promise<void>
+): void {
+  eventBus.on(event, (payload: IntegrationEventMap[K]) => {
+    void Promise.resolve(handler(payload)).catch((error) => {
+      console.error(`Integration event handler failed: ${event}`, error);
     });
   });
 }

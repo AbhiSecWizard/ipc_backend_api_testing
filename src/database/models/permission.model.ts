@@ -1,4 +1,4 @@
-import mongoose, { Schema } from "mongoose";
+import mongoose, { Schema, type InferSchemaType } from "mongoose";
 
 const permissionSchema = new Schema(
   {
@@ -36,6 +36,8 @@ const permissionSchema = new Schema(
 
 permissionSchema.index({ module: 1, action: 1 }, { unique: true });
 
-export const Permission =
-  mongoose.models.Permission ||
-  mongoose.model("Permission", permissionSchema);
+export type PermissionDocument = InferSchemaType<typeof permissionSchema>;
+
+export const Permission: mongoose.Model<PermissionDocument> =
+  (mongoose.models.Permission as mongoose.Model<PermissionDocument> | undefined) ??
+  mongoose.model<PermissionDocument>("Permission", permissionSchema);

@@ -5,8 +5,13 @@ import type {
 
 import { asyncHandler } from "../../shared/utils/async-handler.js";
 import { AppError } from "../../shared/errors/app-error.js";
+import {
+  getRequiredParam,
+  getValidatedQuery
+} from "../../shared/utils/request.js";
 
 import { PaymentService } from "./payment.service.js";
+import { paymentQuerySchema } from "../razorpay/razorpay.validation.js";
 import {
   verifyWebhookSignature
 } from "../../integrations/razorpay/razorpay.signature.js";
@@ -123,7 +128,7 @@ export class PaymentController {
   static list = asyncHandler(
     async (req: Request, res: Response) => {
       const result = await PaymentService.list(
-        req.query as never
+        getValidatedQuery(req, paymentQuerySchema)
       );
 
       res.status(200).json({
@@ -148,7 +153,7 @@ export class PaymentController {
   static getById = asyncHandler(
     async (req: Request, res: Response) => {
       const payment = await PaymentService.getById(
-        req.params.id as string
+        getRequiredParam(req, "id")
       );
 
       res.status(200).json({

@@ -1,13 +1,18 @@
 import type { Request, Response } from "express";
 
 import { asyncHandler } from "../../shared/utils/async-handler.js";
+import {
+  getRequiredParam,
+  getValidatedQuery
+} from "../../shared/utils/request.js";
 import { HrmsEmployeeService } from "./hrms-employee.service.js";
+import { hrmsEmployeeQuerySchema } from "./hrms-employee.validation.js";
 
 export class HrmsEmployeeController {
   static list = asyncHandler(
     async (req: Request, res: Response) => {
       const result = await HrmsEmployeeService.list(
-        req.query as never
+        getValidatedQuery(req, hrmsEmployeeQuerySchema)
       );
 
       res.status(200).json({
@@ -21,7 +26,7 @@ export class HrmsEmployeeController {
   static getById = asyncHandler(
     async (req: Request, res: Response) => {
       const employee = await HrmsEmployeeService.getById(
-        req.params.id as string
+        getRequiredParam(req, "id")
       );
 
       res.status(200).json({
@@ -34,7 +39,7 @@ export class HrmsEmployeeController {
   static update = asyncHandler(
     async (req: Request, res: Response) => {
       const employee = await HrmsEmployeeService.update(
-        req.params.id as string,
+        getRequiredParam(req, "id"),
         req.body,
         req.user!.id
       );
@@ -50,7 +55,7 @@ export class HrmsEmployeeController {
   static addDocument = asyncHandler(
     async (req: Request, res: Response) => {
       const documents = await HrmsEmployeeService.addDocument(
-        req.params.id as string,
+        getRequiredParam(req, "id"),
         req.body
       );
 
@@ -65,8 +70,8 @@ export class HrmsEmployeeController {
   static removeDocument = asyncHandler(
     async (req: Request, res: Response) => {
       const documents = await HrmsEmployeeService.removeDocument(
-        req.params.id as string,
-        Number(req.params.documentIndex)
+        getRequiredParam(req, "id"),
+        Number(getRequiredParam(req, "documentIndex"))
       );
 
       res.status(200).json({

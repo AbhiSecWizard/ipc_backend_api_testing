@@ -12,14 +12,12 @@ import { loginSchema } from "./auth.validation.js";
 
 import { validateBody } from "../../middleware/validate.middleware.js";
 import { authMiddleware } from "../../middleware/auth.middleware.js";
-import { loginRateLimiter } from "../../middleware/rate-limit.middleware.js";
 
 const router = Router();
 
 // User login
 router.post(
   "/login",
-  loginRateLimiter,
   authRateLimiter,
   validateBody(loginSchema),
   login

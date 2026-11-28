@@ -253,6 +253,6 @@ jobCardSchema.index({
   createdAt: -1
 });
 
-export const JobCard =
-  mongoose.models.JobCard ||
+export const JobCard: mongoose.Model<IJobCard> =
+  (mongoose.models.JobCard as mongoose.Model<IJobCard> | undefined) ??
   mongoose.model<IJobCard>("JobCard", jobCardSchema);
