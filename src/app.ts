@@ -1,7 +1,7 @@
 import express from "express";
 import type { Request, Response } from "express";
 
-import helmet from "helmet";
+import * as helmetModule from "helmet";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import { pinoHttp } from "pino-http";
@@ -17,7 +17,7 @@ import { errorMiddleware } from "./middleware/error.middleware.js";
 import { generalRateLimiter } from "./middleware/rate-limit.middleware.js";
 
 import apiRoutes from "./routes/index.js";
-
+const helmet = (helmetModule as any).default ?? helmetModule;
 const app = express();
 
 /* =====================================================
